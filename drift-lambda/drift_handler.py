@@ -1,8 +1,7 @@
-import os
 import boto3
 
 sns = boto3.client("sns")
-TOPIC_ARN = os.environ["SNS_TOPIC_ARN"]
+TOPIC_ARN = "arn:aws:sns:us-east-1:428035475984:MLDriftAlerts"
 
 def lambda_handler(event, context):
     for record in event.get("Records", []):
