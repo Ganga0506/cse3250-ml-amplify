@@ -46,7 +46,6 @@ export default function App() {
       setFeatures(MALIGNANT_SAMPLE);
       setSampleLabel("Malignant Preset");
     } else {
-      // Inject strong noise to lower confidence below 0.75 and trigger drift alert
       const drifted = BENIGN_SAMPLE.map((val, idx) =>
         idx % 2 === 0 ? val * 1.9 : val * 0.25
       );
@@ -76,128 +75,149 @@ export default function App() {
   };
 
   return (
-    <div style={{ maxWidth: 960, margin: "0 auto", padding: 24, fontFamily: "system-ui, sans-serif" }}>
-      <h1>CSE 3250: Serverless ML Inference & Drift Monitor</h1>
-      <p style={{ color: "#555" }}>
-        Hosted on <strong>AWS Amplify</strong> • Inference via <strong>S3 + ECR Lambda</strong> • Drift Alerts via <strong>DynamoDB Streams + SNS</strong>
-      </p>
+    <div style={{ maxWidth: 980, margin: "0 auto", padding: "32px 24px", fontFamily: "system-ui, -apple-system, sans-serif", color: "#f4f4f5" }}>
+      <header style={{ textAlign: "center", marginBottom: 32 }}>
+        <h1 style={{ fontSize: "2rem", lineHeight: 1.35, margin: "0 0 10px 0", fontWeight: 700, letterSpacing: "-0.02em" }}>
+          CSE 3250: Serverless ML Inference & Drift Monitor
+        </h1>
+        <p style={{ color: "#a1a1aa", margin: 0, fontSize: "0.95rem" }}>
+          Hosted on <strong style={{ color: "#e4e4e7" }}>AWS Amplify</strong> • Inference via{" "}
+          <strong style={{ color: "#e4e4e7" }}>S3 + ECR Lambda</strong> • Drift Alerts via{" "}
+          <strong style={{ color: "#e4e4e7" }}>DynamoDB Streams + SNS</strong>
+        </p>
+      </header>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginTop: 20 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
         {/* Left Card: Controls */}
-        <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16 }}>
-          <h2>1. Run Inference</h2>
+        <div style={{ background: "#18181b", border: "1px solid #3f3f46", borderRadius: 10, padding: 20 }}>
+          <h2 style={{ fontSize: "1.25rem", margin: "0 0 16px 0" }}>1. Run Inference</h2>
 
-          <label style={{ display: "block", marginBottom: 12 }}>
-            <strong>Model Artifact (from S3): </strong>
-            <select value={version} onChange={(e) => setVersion(e.target.value)} style={{ padding: 6 }}>
+          <label style={{ display: "block", marginBottom: 14 }}>
+            <strong style={{ display: "block", marginBottom: 6, fontSize: 14 }}>Model Artifact (from S3):</strong>
+            <select
+              value={version}
+              onChange={(e) => setVersion(e.target.value)}
+              style={{ width: "100%", padding: "8px 10px", borderRadius: 6, background: "#27272a", color: "#f4f4f5", border: "1px solid #52525b" }}
+            >
               <option value="v1">v1 — Random Forest (50 trees)</option>
               <option value="v2">v2 — Gradient Boosting (150 trees)</option>
             </select>
           </label>
 
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-            <button onClick={() => loadPreset("benign")}>Benign Sample</button>
-            <button onClick={() => loadPreset("malignant")}>Malignant Sample</button>
-            <button onClick={() => loadPreset("drift")} style={{ background: "#fff3cd", border: "1px solid #ffc107" }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+            <button onClick={() => loadPreset("benign")} style={{ padding: "6px 12px", borderRadius: 6, cursor: "pointer" }}>
+              Benign Sample
+            </button>
+            <button onClick={() => loadPreset("malignant")} style={{ padding: "6px 12px", borderRadius: 6, cursor: "pointer" }}>
+              Malignant Sample
+            </button>
+            <button
+              onClick={() => loadPreset("drift")}
+              style={{ padding: "6px 12px", borderRadius: 6, cursor: "pointer", background: "#fef08a", color: "#18181b", fontWeight: 600, border: "1px solid #eab308" }}
+            >
               Inject Drifted Sample
             </button>
           </div>
 
-          <p style={{ fontSize: 13, color: "#444" }}>
-            Active Input: <strong>{sampleLabel}</strong> (30 features)
+          <p style={{ fontSize: 13, color: "#a1a1aa", margin: "0 0 16px 0" }}>
+            Active Input: <strong style={{ color: "#f4f4f5" }}>{sampleLabel}</strong> (30 features)
           </p>
 
           <button
             onClick={runInference}
             disabled={loading}
             style={{
-              padding: "10px 18px",
-              background: "#0066cc",
+              padding: "10px 20px",
+              background: "#2563eb",
               color: "white",
               border: "none",
               borderRadius: 6,
               cursor: "pointer",
-              fontWeight: "bold",
+              fontWeight: 600,
+              width: "100%",
             }}
           >
             {loading ? "Running Lambda..." : "Run Prediction"}
           </button>
 
-          {error && <p style={{ color: "crimson", marginTop: 10 }}>{error}</p>}
+          {error && <p style={{ color: "#f87171", marginTop: 12, fontSize: 14 }}>{error}</p>}
         </div>
 
         {/* Right Card: Latest Prediction Result */}
-        <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16 }}>
-          <h2>2. Latest Response Telemetry</h2>
+        <div style={{ background: "#18181b", border: "1px solid #3f3f46", borderRadius: 10, padding: 20 }}>
+          <h2 style={{ fontSize: "1.25rem", margin: "0 0 16px 0" }}>2. Latest Response Telemetry</h2>
           {!latestResult ? (
-            <p style={{ color: "#777" }}>Click "Run Prediction" to invoke the Lambda container.</p>
+            <p style={{ color: "#a1a1aa" }}>Click "Run Prediction" to invoke the Lambda container.</p>
           ) : (
-            <div>
-              <p>
-                <strong>Prediction:</strong>{" "}
+            <div style={{ lineHeight: 1.8, fontSize: 15 }}>
+              <div>
+                <strong style={{ color: "#a1a1aa" }}>Prediction:</strong>{" "}
                 {latestResult.prediction === 1 ? "Benign (1)" : "Malignant (0)"}
-              </p>
-              <p>
-                <strong>Confidence:</strong> {(parseFloat(latestResult.confidence) * 100).toFixed(2)}%
-              </p>
-              <p>
-                <strong>Lambda Latency:</strong> {latestResult.latency_ms} ms
-              </p>
-              <p>
-                <strong>S3 Cold Load:</strong>{" "}
-                <span style={{ color: latestResult.cold_s3_load ? "#d97706" : "#16a34a", fontWeight: "bold" }}>
+              </div>
+              <div>
+                <strong style={{ color: "#a1a1aa" }}>Confidence:</strong>{" "}
+                {(parseFloat(latestResult.confidence) * 100).toFixed(2)}%
+              </div>
+              <div>
+                <strong style={{ color: "#a1a1aa" }}>Lambda Latency:</strong> {latestResult.latency_ms} ms
+              </div>
+              <div>
+                <strong style={{ color: "#a1a1aa" }}>S3 Cold Load:</strong>{" "}
+                <span style={{ color: latestResult.cold_s3_load ? "#fbbf24" : "#4ade80", fontWeight: 700 }}>
                   {latestResult.cold_s3_load ? "TRUE (Fetched from S3)" : "FALSE (Warm /tmp Cache)"}
                 </span>
-              </p>
-              <p>
-                <strong>Drift Status:</strong>{" "}
-                <span style={{ color: latestResult.drift_flag ? "crimson" : "#16a34a", fontWeight: "bold" }}>
+              </div>
+              <div>
+                <strong style={{ color: "#a1a1aa" }}>Drift Status:</strong>{" "}
+                <span style={{ color: latestResult.drift_flag ? "#f87171" : "#4ade80", fontWeight: 700 }}>
                   {latestResult.drift_flag ? "DRIFT ALERT TRIGGERED (< 75%)" : "Normal"}
                 </span>
-              </p>
+              </div>
             </div>
           )}
         </div>
       </div>
 
       {/* Bottom Table: DynamoDB Audit Log */}
-      <div style={{ marginTop: 28 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2>3. Live DynamoDB Prediction & Drift Log</h2>
-          <button onClick={fetchStats}>Refresh Logs</button>
+      <div style={{ marginTop: 32, background: "#18181b", border: "1px solid #3f3f46", borderRadius: 10, padding: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+          <h2 style={{ fontSize: "1.25rem", margin: 0 }}>3. Live DynamoDB Prediction & Drift Log</h2>
+          <button onClick={fetchStats} style={{ padding: "6px 12px", borderRadius: 6, cursor: "pointer" }}>
+            Refresh Logs
+          </button>
         </div>
 
-        <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 10, fontSize: 14 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead>
-            <tr style={{ background: "#f4f4f5", textAlign: "left" }}>
-              <th style={{ padding: 8, borderBottom: "1px solid #ddd" }}>Model</th>
-              <th style={{ padding: 8, borderBottom: "1px solid #ddd" }}>Class</th>
-              <th style={{ padding: 8, borderBottom: "1px solid #ddd" }}>Confidence</th>
-              <th style={{ padding: 8, borderBottom: "1px solid #ddd" }}>Latency</th>
-              <th style={{ padding: 8, borderBottom: "1px solid #ddd" }}>Cold S3 Load</th>
-              <th style={{ padding: 8, borderBottom: "1px solid #ddd" }}>Drift Flag</th>
+            <tr style={{ background: "#27272a", color: "#e4e4e7", textAlign: "left" }}>
+              <th style={{ padding: "10px 12px", borderBottom: "1px solid #3f3f46" }}>Model</th>
+              <th style={{ padding: "10px 12px", borderBottom: "1px solid #3f3f46" }}>Class</th>
+              <th style={{ padding: "10px 12px", borderBottom: "1px solid #3f3f46" }}>Confidence</th>
+              <th style={{ padding: "10px 12px", borderBottom: "1px solid #3f3f46" }}>Latency</th>
+              <th style={{ padding: "10px 12px", borderBottom: "1px solid #3f3f46" }}>Cold S3 Load</th>
+              <th style={{ padding: "10px 12px", borderBottom: "1px solid #3f3f46" }}>Drift Flag</th>
             </tr>
           </thead>
           <tbody>
             {stats.map((row) => (
               <tr key={row.prediction_id}>
-                <td style={{ padding: 8, borderBottom: "1px solid #eee" }}>{row.model_version}</td>
-                <td style={{ padding: 8, borderBottom: "1px solid #eee" }}>
+                <td style={{ padding: "10px 12px", borderBottom: "1px solid #27272a" }}>{row.model_version}</td>
+                <td style={{ padding: "10px 12px", borderBottom: "1px solid #27272a" }}>
                   {String(row.prediction) === "1" ? "Benign" : "Malignant"}
                 </td>
-                <td style={{ padding: 8, borderBottom: "1px solid #eee" }}>
+                <td style={{ padding: "10px 12px", borderBottom: "1px solid #27272a" }}>
                   {(parseFloat(row.confidence) * 100).toFixed(1)}%
                 </td>
-                <td style={{ padding: 8, borderBottom: "1px solid #eee" }}>{row.latency_ms} ms</td>
-                <td style={{ padding: 8, borderBottom: "1px solid #eee" }}>
+                <td style={{ padding: "10px 12px", borderBottom: "1px solid #27272a" }}>{row.latency_ms} ms</td>
+                <td style={{ padding: "10px 12px", borderBottom: "1px solid #27272a" }}>
                   {row.cold_s3_load ? "Cold" : "Warm"}
                 </td>
                 <td
                   style={{
-                    padding: 8,
-                    borderBottom: "1px solid #eee",
-                    color: row.drift_flag ? "crimson" : "green",
-                    fontWeight: "bold",
+                    padding: "10px 12px",
+                    borderBottom: "1px solid #27272a",
+                    color: row.drift_flag ? "#f87171" : "#4ade80",
+                    fontWeight: 700,
                   }}
                 >
                   {row.drift_flag ? "ALERT" : "OK"}
